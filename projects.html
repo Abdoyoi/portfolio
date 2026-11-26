@@ -55,24 +55,44 @@
       <p class="mt-3"><a class="btn-maroon" href="https://github.com/Drfirestorm-sa/Ai-and-Machine-Learning-Module">Wordle on GitHub</a></p>
       <p class="note">The code is in the team&rsquo;s public repository, which is hosted on a teammate&rsquo;s GitHub account. My search agents are in the <code>wordle/</code> folder, and real excerpts of that code are on the <a href="skills.html#snippets">Skills page</a>.</p>
     </section>
-
-    <section id="chess" aria-labelledby="p2">
+       <section id="chess" aria-labelledby="p2">
       <h2 id="p2">Chess Opponent Move Predictor</h2>
       <p><em>Machine learning &middot; Individual project</em></p>
       <dl class="project-meta">
         <dt>Description</dt>
-        <dd>You enter a chess position and the tool predicts the most likely next move for you and for your opponent, based on each player&rsquo;s rating. It was trained on games from Lichess,
-        so it predicts what players at that level actually tend to play, not what the best move is. Stockfish&rsquo;s best move is shown alongside so you can compare the two.</dd>
+        <dd>A neural network that predicts which move a <em>human</em> player is likely to play in a chess position, taking the player&rsquo;s rating into account, rather than the objectively best move.
+        You give it a position and both players&rsquo; ratings, and it prints the three most likely moves for the side to move and for the opponent, with Stockfish&rsquo;s best move alongside for comparison.
+        It is trained on real games from the Lichess open database.</dd>
         <dt>Technologies</dt>
-        <dd><span class="tag">Python</span><span class="tag">Machine learning</span><span class="tag">Lichess game data</span><span class="tag">Stockfish</span></dd>
+        <dd><span class="tag">Python</span><span class="tag">PyTorch</span><span class="tag">Convolutional neural network</span><span class="tag">python-chess</span><span class="tag">Lichess game data</span><span class="tag">Stockfish</span></dd>
         <dt>My role</dt>
-        <dd>Sole developer: I designed and built it, from preparing the game data to the prediction tool.</dd>
+        <dd>Individual project: I built the predictor and compared it against a simple baseline.</dd>
+        <dt>How it works</dt>
+        <dd>
+          <ul>
+            <li><strong>Input:</strong> the board as 18 planes (own pieces, opponent pieces, castling rights, en passant), always seen from the side to move, plus the mover&rsquo;s rating.</li>
+            <li><strong>Model:</strong> a convolutional network with 6 residual blocks that scores every possible move. Illegal moves are masked out in both training and prediction.</li>
+            <li><strong>Baseline:</strong> a frequency table of the moves players made in each exact position and rating band (200 Elo wide). It can only answer for positions it has already seen.</li>
+            <li><strong>Evaluation:</strong> every 20th game is held out, so no game appears in both training and testing. Scores are top-1 accuracy (the move played was the first choice) and top-3 accuracy (it was among the top three).</li>
+          </ul>
+        </dd>
         <dt>Challenges &amp; what I learned</dt>
-        <dd>Most chess tools tell you the objectively best move, but real players, especially at lower ratings, often play differently. The challenge was to model human behaviour for a given rating
-        rather than perfect play, and showing Stockfish next to the prediction made the gap between the two visible.</dd>
+        <dd>Most chess tools tell you the best move, but real players often play differently, especially at lower ratings, so the challenge was to model human behaviour for a given rating. The baseline taught me why a neural network helps:
+        it only knew 10.8% of the test positions, so it scored 0% on the rest, while the network scored about the same on unseen positions as on seen ones, which shows it generalises instead of memorising.
+        Comparing against a simple baseline, and testing on games the model never saw, made the result trustworthy.</dd>
       </dl>
+      <table class="results">
+        <caption>Results from the repository README: 20,000 held-out positions from games not used in training.</caption>
+        <thead><tr><th scope="col">Positions</th><th scope="col">Count</th><th scope="col">Baseline top-1 / top-3</th><th scope="col">Neural network top-1 / top-3</th></tr></thead>
+        <tbody>
+          <tr><td>All</td><td>20,000</td><td>5.12% / 7.55%</td><td><strong>41.31% / 68.51%</strong></td></tr>
+          <tr><td>Seen by the baseline</td><td>2,161</td><td>47.39% / 69.88%</td><td>44.15% / 72.79%</td></tr>
+          <tr><td>Not seen by the baseline</td><td>17,839</td><td>0.00% / 0.00%</td><td>40.97% / 67.99%</td></tr>
+        </tbody>
+      </table>
+      <p class="mt-3"><a class="btn-maroon" href="https://github.com/Abdoyoi/chess-predictor">Chess predictor on GitHub</a></p>
     </section>
-
+  
     <section id="messaging" aria-labelledby="p3">
       <h2 id="p3">Whispr: Offline Messaging App</h2>
       <p><em>Java Swing &middot; CS12002 team project (Year 1), extended afterwards</em></p>
